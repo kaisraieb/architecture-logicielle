@@ -1,0 +1,178 @@
+Partie 1 : Énoncé de l'Étude de Cas
+1. Présentation du Projet : « E-Shop Tunisie »
+Dans le cadre de la transformation digitale du commerce de détail en Tunisie,
+le projet « E-Shop Tunisie » consiste à concevoir et déployer une plateforme
+de commerce électronique moderne, performante et hautement disponible.
+L'application doit permettre aux citoyens tunisiens de parcourir des articles,
+de passer des commandes en ligne et de suivre la livraison de leurs produits
+sur tout le territoire national. Pour l'entreprise, cette plateforme constitue le
+cœur de son système d'information et doit être capable d'évoluer
+techniquement sans interruption de service.
+2. Spéci cations Fonctionnelles (Le Métier)
+Le système s'articule autour de trois modules fonctionnels principaux :
+A. Gestion des Utilisateurs (Module Auth & Pro le)
+Inscription et Authenti cation : Création de compte pour les clients et
+le personnel administratif (Administrateurs, Gestionnaires de stock).
+Connexion sécurisée.
+Gestion des Pro ls : Saisie et modi cation des informations
+personnelles (Nom, prénom, numéro de téléphone tunisien, adresses
+de livraison multiples).
+Sécurité et Rôles : Contrôle des accès en fonction du pro l de
+l'utilisateur (Client vs Administrateur).
+B. Gestion du Catalogue (Module Produits)
+Consultation publique : Navigation dans les catégories de produits,
+recherche textuelle et ltrage par prix ou par marque (accessible sans
+connexion).
+Fiche Produit : Af chage des détails d'un article (Désignation, prix en
+DT, description, images, quantité en stock).
+Administration du catalogue : Ajout, modi cation et suppression de
+produits ou de catégories par les gestionnaires.
+
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+fi
+C. Gestion des Commandes (Module Ventes)
+Panier d'achat : Ajout, modi cation de quantité et suppression
+d'articles dans un panier virtuel en temps réel.
+Validation et Paiement : Validation du panier, choix de l'adresse de
+livraison et sélection du mode de paiement (Paiement à la livraison ou
+par carte bancaire/e-Dinar).
+Suivi de Commande : Consultation de l'historique des achats et suivi
+de l'état de la commande (En attente, Traitée, En cours de livraison,
+Livrée).
+Solution 1 – L'Architecture Monolithique (Symfony)
+1. Principe de l'Architecture
+Dans cette première approche, l'ensemble du projet « E-Shop Tunisie » est
+développé comme un bloc unique (un seul projet de code). Toutes les
+fonctionnalités (Utilisateurs, Catalogue, Commandes) ainsi que l'interface
+utilisateur (rendue via le moteur de template Twig ou une intégration
+JavaScript légère) sont regroupées au sein du même framework Symfony.
+Le code est organisé de manière logique en contrôleurs, entités et services
+au sein du même répertoire, et l'application communique avec une base de
+données unique (PostgreSQL).
+2. Diagramme de Composants UML
+fi
+Le diagramme de composants montre que le couplage est maximal. Toutes
+les briques logiques s'exécutent au sein du même composant exécutable
+Symfony.
+
+3. Diagramme de Déploiement UML
+fi
+Option A : Déploiement "Tout-en-un" (Économique)
+Cas d'usage : Idéal pour la phase de développement, de test, ou pour le
+lancement d'une petite startup avec un budget limité.
+Dans cette con guration, l'environnement PHP (Apache/Nginx + PHP-FPM)
+et le serveur de base de données tournent sur la même machine physique ou
+virtuelle.
+
+Option B : Déploiement "Séparé" (Performance & Sécurité)
+Cas d'usage : Première étape de mise en production pour une application qui
+commence à avoir du tra c.
+
+fi
+Ici, on sépare le calcul (PHP) et le stockage (PostgreSQL) sur deux serveurs
+distincts. Si la base de données consomme toute la mémoire RAM, elle ne
+fait pas planter le serveur web.
+
+Solution 2 – L'Architecture SOA (Service Oriented Architecture)
+1. Principe de l'Architecture SOA appliquée au projet
+Dans cette approche, nous cassons le modèle "Tout-en-un" du monolithe.
+L'interface utilisateur est totalement détachée du serveur : elle devient une
+application Angular autonome (Client Riche).
+La communication entre le client et le(s) serveur(s) ne se fait plus par
+génération de pages HTML (comme avec Twig), mais par des échanges de
+messages (API REST / JSON) à travers le réseau.
+2. Variante A : Interface Angular et Back-end Unique (SOA Initial)
+A.1 Diagramme de Composants (Variante A)
+Dans cette première variante, nous avons deux gros blocs : l'application
+Angular d'un côté, et un Back-end unique (qui expose les services sous
+forme d'API) connecté à la base de données.
+
+fi
+fi
+fi
+Option A.1 : Déploiement "Co-localisé" (Serveur Unique pour le Back et la
+DB)
+Note de cours : Dans cette con guration, un premier serveur (Serveur Web)
+distribue simplement les chiers Angular. Un second serveur héberge à la fois
+l'application Back-end unique et la Base de données. C'est une architecture
+idéale pour des charges de tra c modérées.
+
+Option A.2 : Déploiement "Totalement Distribué" (3 Serveurs Dédiés)
+Note de cours : C'est l'évolution professionnelle de l'option précédente.
+Chaque couche du système (Front, Back, Données) possède sa propre
+machine dédiée. Cela augmente la sécurité (la DB et le Back sont isolés du
+serveur Front) et permet de calibrer les performances de chaque serveur de
+manière indépendante.
+
+3. Variante B : 3 Back-ends Indépendants avec Base de Données Unique
+(SOA Évolué)
+B.1 Diagramme de Composants (Variante B)
+Ici, nous passons à un niveau supérieur. Le Back-end est découpé en 3
+composants exécutables totalement indépendants (par exemple, 3 projets de
+code différents déployés séparément). Cependant, comme nous sommes en
+SOA, ils partagent tous la même base de données centrale.
+
+fi
+Option B.1 : Déploiement "Regroupé sur Serveur Applicatif Unique" (Hybride)
+Note de cours : Dans cette con guration, pour économiser des coûts
+d'infrastructure, on utilise un serveur dédié pour le Front, un serveur dédié
+pour la DB unique, et on regroupe les 3 back-ends et l'API Gateway sur une
+seule et même machine virtuelle/physique (en les isolant par des ports
+différents ou des environnements virtuels).
+
+fi
+Option B.2 : Déploiement "Totalement Distribué et Scalé" (Production Haute
+Disponibilité)
+Note de cours : C'est la con guration cible en entreprise pour cette variante.
+Chaque back-end tourne sur son propre serveur. De plus, on montre la
+puissance de l'API Gateway en dupliquant le Serveur Catalogue (Scalabilité
+Horizontale) sur deux machines distinctes pour encaisser les fortes charges,
+sans que l'application Angular ne s'en rende compte.
+
+Solution 3 – L'Architecture Micro-services
+1. Principe de l'Architecture
+Dans cette con guration moderne, la plateforme « E-Shop Tunisie » est
+éclatée en services totalement autonomes. Chaque micro-service
+(Utilisateurs, Catalogue, Commandes) est une application indépendante qui
+encapsule son code métier et gère son propre stockage de données.
+Les trois règles fondamentales appliquées ici :
+Isolation des Données (Database-per-service) : Aucun service n'a le droit
+d'accéder directement à la base de données d'un autre service. La
+communication directe en SQL est strictement interdite.
+Communication par API / Événements : Si le service Commandes a besoin
+de véri er une information sur un client, il doit interroger l'interface exposée
+par le service Utilisateurs via le réseau (ou via des messages asynchrones).
+Indépendance Technologique : Chaque service peut être développé avec un
+framework ou un langage différent (par exemple : Go pour sa rapidité sur le
+catalogue, Symfony pour la gestion des commandes, Node.js pour un chat en
+temps réel).
+2. Diagramme de Composants UML
+fi
+fi
+Ce diagramme met en évidence la disparition de la base de données centrale
+et l'étanchéité absolue de chaque domaine métier.
+
+fi
+Option C.1 : Déploiement "Physiquement Distribué" (Isolation Maximale)
+Note de cours : Dans cette con guration, chaque micro-service et sa base de
+données associée possèdent leurs propres serveurs physiques ou virtuels
+(VPS) dédiés. C'est l'illustration parfaite de l'indépendance matérielle et de
+l'étanchéité de l'architecture.
+
+fi
+fi
+Option C.2 : Déploiement par Serveurs de Rôles (Simpli é)
+Note de cours : Cette con guration permet de réduire les coûts en n'utilisant
+que 3 serveurs physiques/virtuels (VPS) dédiés chacun à une tâche précise :
+le routage, le calcul métier (les runtimes applicatifs) et le stockage de
+données. Bien que colocalisés sur la même machine de stockage, les bases
+de données restent strictement étanches (instances ou processus isolés).
+
+
